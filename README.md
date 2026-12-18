@@ -5,8 +5,8 @@ processing as options:
 
 | `conv` | operator | speed | edges |
 |---|---|---|---|
-| `SphereUNet(conv='nb8')` (default) | the pixel and its 8 HEALPix neighbours, one weight per slot of the base-face frame | medium | kernel orientation follows each base face; 24 pixels at the 8 three-face vertices lack one neighbour (the pixel itself is used) |
-| `SphereUNet(conv='faces')` | the same operator, computed with cuDNN on the 12 base-face images padded by 1 pixel | fast (2x `nb8`, 1/4 of its memory) | identical to `nb8` (same weights, same output) |
+| `SphereUNet(conv='nb8')` | the pixel and its 8 HEALPix neighbours, one weight per slot of the base-face frame | medium | kernel orientation follows each base face; 24 pixels at the 8 three-face vertices lack one neighbour (the pixel itself is used) |
+| `SphereUNet(conv='faces')` (default) | the same operator, computed with cuDNN on the 12 base-face images padded by 1 pixel | fast (2x `nb8`, 1/4 of its memory) | identical to `nb8` (same weights, same output) |
 | `SphereUNet(conv='tangent')` | `ksz x ksz` taps on the tangent plane of every pixel, bilinear interpolation, oriented by a gauge (`'phi'`: along e_theta, e_phi; `'cosmo'`: the STL gauge) | slow | none: one operator everywhere |
 | `PatchUNet` | the sphere cut into `12 nside_cut^2` square patches along the face axes, with a margin of real sky, and a 2D U-Net | fast (cuDNN) | margins approximate near the 8 three-face vertices; only the patch centres are written back |
 
@@ -54,7 +54,7 @@ def sky(seed):
 dev = "cuda" if torch.cuda.is_available() else "cpu"
 train = torch.tensor(np.stack([sky(k) for k in range(16)]), dtype=torch.float32, device=dev)[:, None]  # [16, 1, npix]
 
-net = SphereUNet(nside, in_ch=1, conv="nb8").to(dev)       # u = d - r(d): the identity before training
+net = SphereUNet(nside, in_ch=1, conv="faces").to(dev)      # u = d - r(d): the identity before training
 opt = torch.optim.Adam(net.parameters(), lr=1e-3)
 for it in range(1000):
     s = train[torch.randint(len(train), (4,))]
@@ -72,10 +72,10 @@ print(f"MSE noisy {((d - s) ** 2).mean().item():.3f}, denoised {((u - s) ** 2).m
 u_ring = nest2ring(u[0, 0].cpu().numpy())                     # back to RING for healpy
 ```
 
-This is [examples/quickstart.py](examples/quickstart.py). It takes 20 minutes on an A100 and prints
+This is [examples/quickstart.py](examples/quickstart.py). It takes 11 minutes on an A100 and prints
 
 ```
-MSE noisy 1.001, denoised 0.184
+MSE noisy 0.997, denoised 0.184
 ```
 
 The exact value depends on the test map and the noise draw. The Wiener filter, the optimum here, gives about 0.2.
@@ -123,7 +123,7 @@ Residual power spectra `C_l(u - s)` (the curves of the five networks overlap):
 ## Options
 
 ```python
-SphereUNet(nside, in_ch=1, outs=None, levels=4, channels=None, conv="nb8", ksz=3, gauge="phi",
+SphereUNet(nside, in_ch=1, outs=None, levels=4, channels=None, conv="faces", ksz=3, gauge="phi",
            nconv=2, norm="group", slope=0.2, residual="auto", scale="std")
 PatchUNet(nside, in_ch=1, outs=None, nside_cut=None, margin=None, levels=4, channels=None,
           core="block", nconv=2, norm="group", slope=0.2, residual="auto", scale="std")

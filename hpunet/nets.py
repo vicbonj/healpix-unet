@@ -173,10 +173,11 @@ class SphereUNet(_Base):
         Resolutions of the pyramid, ``nside`` down to ``nside / 2^(levels - 1)``.
     channels : list of int, optional
         Channels per level (default 32, 64, 96, 128).
-    conv : {'nb8', 'tangent', 'faces'}
-        ``'nb8'``: the pixel and its 8 HEALPix neighbours, one weight per slot of the base-face frame (fast; the
+    conv : {'faces', 'nb8', 'tangent'}
+        ``'nb8'``: the pixel and its 8 HEALPix neighbours, one weight per slot of the base-face frame (the
         kernel orientation follows each base face, a missing neighbour at the 8 three-face vertices is the pixel
-        itself). ``'faces'``: the same operator computed by cuDNN on the 12 face images padded by 1 pixel.
+        itself). ``'faces'`` (default): the same operator computed by cuDNN on the 12 face images padded by 1 pixel
+        (same weights, same output; 2 times faster than ``'nb8'`` with a quarter of its memory).
         ``'tangent'``: ``ksz x ksz`` taps on the tangent plane, bilinear interpolation, kernel oriented by
         ``gauge`` (the stencil of Healpix-STL-IA; no face edges; slower).
     ksz : int
@@ -197,7 +198,7 @@ class SphereUNet(_Base):
         Input scale s: the std of every input map ('std', default), fixed values, or 1 (None).
     """
 
-    def __init__(self, nside, in_ch=1, outs=None, levels=4, channels=None, conv="nb8", ksz=3, gauge="phi",
+    def __init__(self, nside, in_ch=1, outs=None, levels=4, channels=None, conv="faces", ksz=3, gauge="phi",
                  nconv=2, norm="group", slope=0.2, residual="auto", scale="std"):
         super().__init__()
         if conv not in ("nb8", "tangent", "faces"):

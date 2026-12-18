@@ -21,7 +21,7 @@ def sky(seed):
 dev = "cuda" if torch.cuda.is_available() else "cpu"
 train = torch.tensor(np.stack([sky(k) for k in range(16)]), dtype=torch.float32, device=dev)[:, None]  # [16, 1, npix]
 
-net = SphereUNet(nside, in_ch=1, conv="nb8").to(dev)       # u = d - r(d): the identity before training
+net = SphereUNet(nside, in_ch=1, conv="faces").to(dev)      # u = d - r(d): the identity before training
 opt = torch.optim.Adam(net.parameters(), lr=1e-3)
 for it in range(1000):
     s = train[torch.randint(len(train), (4,))]
