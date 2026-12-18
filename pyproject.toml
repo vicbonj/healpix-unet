@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "healpix-unet"
+version = "0.1.0"
+description = "U-Nets on the HEALPix sphere in PyTorch: nb8, tangent-plane and face convolutions, or patches with a margin"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.9"
+authors = [{ name = "Victor Bonjean" }]
+dependencies = ["numpy", "torch>=2.0", "healpy"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: Apache Software License",
+  "Topic :: Scientific/Engineering :: Astronomy",
+]
+
+[project.optional-dependencies]
+examples = ["matplotlib"]
+test = ["pytest"]
+
+[project.urls]
+Source = "https://github.com/vicbonj/healpix-unet"
+
+[tool.setuptools]
+packages = ["hpunet"]

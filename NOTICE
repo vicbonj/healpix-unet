@@ -1,0 +1,16 @@
+healpix-unet
+Copyright 2026 Victor Bonjean
+
+This package is based on Healpix-STL-IA by Jean-Marc Delouis
+(https://github.com/jmdelouis/Healpix-STL-IA, Apache License 2.0):
+  - the tangent-plane stencil (conv='tangent'): k x k taps on the tangent plane of every pixel, oriented by the
+    'phi' or 'cosmo' gauge, bilinear interpolation, as in STL / FOSCAT; re-implemented here with
+    healpy.get_interp_weights and tested against stlia.unet.SphereLevel;
+  - the face convolutions (conv='faces'): 3 x 3 convolutions on the 12 base-face images with a 1-pixel ring from
+    the neighbouring faces (here the ring is read from the HEALPix neighbour table, so that 'faces' is exactly 'nb8');
+  - the U-Net on the NESTED pyramid (down: mean of the 4 children, up: copy of the parent), the residual output
+    u = d - r(d) with the last layer at zero, GroupNorm / per-pixel norm, LeakyReLU blocks.
+No file of Healpix-STL-IA is copied unchanged; the code was rewritten.
+
+The 'nb8' stencil (the pixel and its 8 HEALPix neighbours) follows the idea of NNhealpix
+(Krachmalnicoff & Tomasi 2019, A&A 628, A129).
